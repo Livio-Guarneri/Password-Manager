@@ -296,31 +296,90 @@ def totalApp(listeMdp):
     print(f"Il y a {len(listeMdp)} application")
     print("")
 
+def passwordMaster():
+    file = Path("master.json")
+    if not file.exists() or file.stat().st_size == 0:
+        while True:
+            password = input("Créer votre mot de passe maître: ").strip()
+            print("")
+            if password == "":
+                print("Le mot de passe ne peut pas etre une chaine vide")
+                print("")
+            else:
+                confPassword = input("Confirmez votre mot de passe maître: ").strip()
+                print("")
+                if password == confPassword:
+                    print("Votre mot de passe à bien été crée")
+                    print("")
+                    with open("master.json", "w", encoding="utf-8") as fichier:
+                        json.dump(password, fichier, indent=4, ensure_ascii=False)
+                    return True
+                else:
+                    print("Vous n'avez pas entrée deux fois le meme mot de passe")
+                    print("")
+    try:
+        with open("master.json", "r", encoding="utf-8") as fichier:
+            data = json.load(fichier)
+            if isinstance(data, str):
+                tentative = 1
+                while tentative <= 3:
+                    mot = input("Entrée le mot de passe: ").strip()
+                    print("")
+                    if mot == data:
+                        print("Accès autorisé")
+                        print("")
+                        return True
+                    else:
+                        print("Mot de passe incorrecte")
+                        print(f"Tentative {tentative}/3")
+                        print("")
+                        tentative += 1
+                print("Vous avez encodé 3 mauvais mots de passes")
+                print("Accès refusé")
+                print("")
+                return False
+            else:
+                print("Probleme d'accès (fichier corrompu)")
+                print("Le mot de passe maître doit être recréé")
+                print("Veuillez relancez le programme")
+                print("")
+                file.unlink(missing_ok=True)
+                return False
+    except json.JSONDecodeError:
+        print("Le fichier master.json est corrompu.")
+        print("Veuillez relancer le programme.")
+        print("")
+
+        file.unlink(missing_ok=True)
+        return False
+    
 listeDeMdp = recupData()
 
-while True:
-    n = showOption()
-    if n == 1:
-        ajouterMdp(listeDeMdp)
-        saveData(listeDeMdp)
-    elif n == 2:
-        showMdp(listeDeMdp)
-    elif n == 3:
-        showUniqMdp(listeDeMdp)
-    elif n == 4:
-        supAllMdp(listeDeMdp)
-        saveData(listeDeMdp)
-    elif n == 5:
-        supMdp(listeDeMdp)
-        saveData(listeDeMdp)
-    elif n == 6:
-        genMdp()
-    elif n == 7:
-        motScore()
-    elif n == 8:
-        renameApp(listeDeMdp)
-        saveData(listeDeMdp)
-    elif n == 9:
-        totalApp(listeDeMdp)
-    else:
-        break
+value = passwordMaster()
+if value:
+    while True:
+        n = showOption()
+        if n == 1:
+            ajouterMdp(listeDeMdp)
+            saveData(listeDeMdp)
+        elif n == 2:
+            showMdp(listeDeMdp)
+        elif n == 3:
+            showUniqMdp(listeDeMdp)
+        elif n == 4:
+            supAllMdp(listeDeMdp)
+            saveData(listeDeMdp)
+        elif n == 5:
+            supMdp(listeDeMdp)
+            saveData(listeDeMdp)
+        elif n == 6:
+            genMdp()
+        elif n == 7:
+            motScore()
+        elif n == 8:
+            renameApp(listeDeMdp)
+            saveData(listeDeMdp)
+        elif n == 9:
+            totalApp(listeDeMdp)
+        else:
+            break
