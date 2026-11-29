@@ -3,6 +3,8 @@ from pathlib import Path
 import secrets
 import string
 import hashlib
+from cryptography.fernet import Fernet
+import base64
 
 
 def showOption():
@@ -33,7 +35,7 @@ def showOption():
             print("La valeur doit etre un nombre")
             print("")
 
-def ajouterMdp(listeMdp):
+def ajouterMdp(listeMdp, key):
     while True:
         appli = input("Application: ").strip()
         print("")
@@ -53,19 +55,19 @@ def ajouterMdp(listeMdp):
 
     for dic in listeMdp:
         if dic["appli"].lower() == appli.lower():
-            dic["mdp"] = mdp
+            dic["mdp"] = key.encrypt(mdp.encode("utf-8")).decode("utf-8")
             print(f"Le mot de passe de {appli} à été changé avec le nouveau entrée")
             print("")
             return
 
     listeMdp.append({
         "appli": appli,
-        "mdp": mdp
+        "mdp": key.encrypt(mdp.encode("utf-8")).decode("utf-8")
     })
     print(f"Le mot de passe de {appli} à bien été ajouté")
     print("")
 
-def showMdp(listeMdp):
+def showMdp(listeMdp, key):
     if len(listeMdp) == 0:
         print("Il n'y a aucun mot de passe")
         print("")
@@ -73,7 +75,7 @@ def showMdp(listeMdp):
     trie = sorted(listeMdp, key=lambda d: d["appli"].lower())
     print("------------------")
     for dic in trie:
-        print(f"{dic['appli']}: {dic['mdp']}")
+        print(f"{dic['appli']}: {key.decrypt(dic['mdp'].encode("utf-8")).decode("utf-8")}")
     print("------------------")
     print("")
 
@@ -83,7 +85,7 @@ def appliExiste(listeMdp, appli):
             return True
     return False
 
-def showUniqMdp(listeMdp):
+def showUniqMdp(listeMdp, key):
     if len(listeMdp) == 0:
         print("Il n'y a aucun mot de passe")
         print("")
@@ -94,7 +96,7 @@ def showUniqMdp(listeMdp):
     if appliExiste(listeMdp, appli):
         for app in listeMdp:
             if app["appli"].lower() == appli.lower():
-                print(f"Le mot de passe de {appli} est {app['mdp']}")
+                print(f"Le mot de passe de {appli} est {key.decrypt(app['mdp'].encode("utf-8")).decode("utf-8")}")
                 print("")
                 return
     else:
@@ -314,9 +316,10 @@ def passwordMaster():
                     print("Votre mot de passe à bien été crée")
                     print("")
                     password = hashlib.sha256(password.encode("utf-8")).hexdigest()
+                    key = hashlib.sha256(confPassword.encode("utf-8")).digest()
                     with open("master.json", "w", encoding="utf-8") as fichier:
                         json.dump(password, fichier, indent=4, ensure_ascii=False)
-                    return True
+                    return True, base64.b64encode(key)
                 else:
                     print("Vous n'avez pas entrée deux fois le meme mot de passe")
                     print("")
@@ -330,10 +333,10 @@ def passwordMaster():
                     print("")
 
                     if hashlib.sha256(mot.encode("utf-8")).hexdigest() == data:
-
+                        key = hashlib.sha256(mot.encode("utf-8")).digest()
                         print("Accès autorisé")
                         print("")
-                        return True
+                        return True, base64.b64encode(key)
                     else:
                         print("Mot de passe incorrecte")
                         print(f"Tentative {tentative}/3")
@@ -342,14 +345,14 @@ def passwordMaster():
                 print("Vous avez encodé 3 mauvais mots de passes")
                 print("Accès refusé")
                 print("")
-                return False
+                return False, False
             else:
                 print("Probleme d'accès (fichier corrompu)")
                 print("Le mot de passe maître doit être recréé")
                 print("Veuillez relancez le programme")
                 print("")
                 file.unlink(missing_ok=True)
-                return False
+                return False, False
     except json.JSONDecodeError:
         print("Le fichier master.json est corrompu.")
         print("Veuillez relancer le programme.")
@@ -360,17 +363,18 @@ def passwordMaster():
     
 listeDeMdp = recupData()
 
-value = passwordMaster()
+value, key = passwordMaster()
 if value:
+    finalKey = Fernet(key)
     while True:
         n = showOption()
         if n == 1:
-            ajouterMdp(listeDeMdp)
+            ajouterMdp(listeDeMdp, finalKey)
             saveData(listeDeMdp)
         elif n == 2:
-            showMdp(listeDeMdp)
+            showMdp(listeDeMdp, finalKey)
         elif n == 3:
-            showUniqMdp(listeDeMdp)
+            showUniqMdp(listeDeMdp, finalKey)
         elif n == 4:
             supAllMdp(listeDeMdp)
             saveData(listeDeMdp)

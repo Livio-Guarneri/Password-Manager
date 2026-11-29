@@ -1,14 +1,14 @@
-# 🔐 Password Manager V2.1
+# 🔐 Password Manager V2.2
 
 Gestionnaire de mots de passe développé en Python dans le terminal.
 
-Ce projet permet de stocker, gérer et consulter des mots de passe tout en protégeant l'accès à l'application grâce à un mot de passe maître.
+Le programme permet de stocker et gérer des mots de passe tout en protégeant l'accès grâce à un mot de passe maître sécurisé par hashage SHA-256.
 
 ---
 
-## Fonctionnalités
+# Fonctionnalités
 
-### Gestion des mots de passe
+## Gestion des mots de passe
 
 ✅ Ajouter un mot de passe
 
@@ -16,7 +16,7 @@ Ce projet permet de stocker, gérer et consulter des mots de passe tout en prot�
 
 ✅ Afficher tous les mots de passe
 
-✅ Afficher le mot de passe d'une application spécifique
+✅ Afficher le mot de passe d'une application
 
 ✅ Supprimer un mot de passe
 
@@ -24,13 +24,13 @@ Ce projet permet de stocker, gérer et consulter des mots de passe tout en prot�
 
 ✅ Renommer une application
 
-✅ Afficher le nombre total d'applications enregistrées
+✅ Afficher le nombre total d'applications
 
-✅ Tri alphabétique des applications lors de l'affichage
+✅ Tri alphabétique lors de l'affichage
 
 ---
 
-### Sécurité
+## Sécurité
 
 ✅ Mot de passe maître
 
@@ -40,13 +40,17 @@ Ce projet permet de stocker, gérer et consulter des mots de passe tout en prot�
 
 ✅ Vérification du mot de passe au démarrage
 
-✅ Maximum de 3 tentatives de connexion
+✅ Limitation à 3 tentatives de connexion
 
-✅ Gestion des fichiers de configuration invalides ou corrompus
+✅ Détection des fichiers de configuration invalides
+
+✅ Gestion des fichiers corrompus
+
+✅ Hashage SHA-256 du mot de passe maître
 
 ---
 
-### Outils intégrés
+## Outils intégrés
 
 ✅ Générateur de mots de passe sécurisés
 
@@ -54,127 +58,156 @@ Ce projet permet de stocker, gérer et consulter des mots de passe tout en prot�
 
 ✅ Sauvegarde automatique des données
 
-✅ Chargement automatique des données au démarrage
+✅ Chargement automatique des données
 
 ---
 
-## Technologies utilisées
+# Technologies utilisées
 
 - Python 3
 - JSON
 - pathlib
+- hashlib
 - secrets
 - string
 
 ---
 
-## Installation
+# Installation
 
 Cloner le dépôt :
 
 ```bash
-git clone https://github.com/VOTRE-PSEUDO/password-manager.git
-cd password-manager
+git clone https://github.com/Livio-Guarneri/Password-Manager.git
+cd Password-Manager
 ```
 
 Lancer l'application :
 
 ```bash
-python main.py
+python password.py
 ```
 
 ---
 
-## Structure du projet
+# Structure du projet
 
 ```text
-password-manager/
+Password-Manager/
 │
-├── main.py
+├── password.py
 ├── README.md
-├── .gitignore
-├── données.json
-└── master.json
+└── .gitignore
 ```
-
-Les fichiers `données.json` et `master.json` sont ignorés par Git afin d'éviter la publication de données personnelles ou sensibles.
 
 ---
 
-## Fonctionnement
+# Fonctionnement
 
-### Premier lancement
+## Premier lancement
 
-L'application créera automatiquement un mot de passe maître :
+Si aucun mot de passe maître n'existe :
 
 ```text
 Créer votre mot de passe maître :
 Confirmez votre mot de passe maître :
 ```
 
-Après validation, le mot de passe maître sera enregistré et utilisé lors des lancements futurs.
+Le mot de passe est ensuite hashé avec SHA-256 avant d'être stocké.
 
-### Lancements suivants
+---
 
-L'utilisateur doit fournir le mot de passe maître :
+## Lancements suivants
+
+Le programme demande :
 
 ```text
 Entrée le mot de passe :
 ```
 
-Trois erreurs successives entraînent le refus d'accès.
+Le mot de passe saisi est hashé puis comparé au hash enregistré.
+
+Après 3 tentatives incorrectes :
+
+```text
+Accès refusé
+```
 
 ---
 
-## Gestion des erreurs
+# Gestion des erreurs
 
-Le programme gère notamment :
+Le programme gère :
 
 - Les entrées vides
-- Les types de données incorrects
+- Les applications en double
 - Les fichiers JSON absents
 - Les fichiers JSON vides
 - Les fichiers JSON corrompus
-- Les doublons d'applications
+- Les mots de passe incorrects
+- Les conflits de noms lors du renommage
 
 ---
 
-## Version actuelle
+# Système de score des mots de passe
 
-### V1
+Le score est calculé à partir :
+
+- de la longueur
+- de la présence de minuscules
+- de la présence de majuscules
+- de la présence de chiffres
+- de la présence de caractères spéciaux
+- du nombre de catégories utilisées
+
+Classification :
+
+```text
+0 - 19   : Très faible
+20 - 39  : Faible
+40 - 59  : Moyen
+60 - 79  : Fort
+80 - 100 : Très fort
+```
+
+---
+
+# Versions
+
+## V1
 
 - Gestion complète des mots de passe
 - Sauvegarde JSON
 - Générateur de mots de passe
-- Analyse de robustesse
+- Score de robustesse
 
-### V2.1
+## V2.1
 
-- Introduction du mot de passe maître
-- Limitation du nombre de tentatives
-- Sécurisation de l'accès à l'application
+- Mot de passe maître
+- Limitation à 3 tentatives
+
+## V2.2
+
+- Hashage SHA-256 du mot de passe maître
+- Stockage sécurisé du hash au lieu du mot de passe en clair
 
 ---
 
-## Améliorations prévues
+# Améliorations prévues
 
-### V2.2
-
-- Hashage du mot de passe maître (SHA-256)
-
-### V2.3
+## V2.3
 
 - Chiffrement des mots de passe enregistrés
 
-### V3
+## V3
 
 - Masquage des mots de passe à l'affichage
-- Export de données
+- Export des données
 - Interface graphique
 
 ---
 
-## Auteur
+# Auteur
 
 Livio Guarneri
 
