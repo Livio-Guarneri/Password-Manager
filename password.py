@@ -2,6 +2,8 @@ import json
 from pathlib import Path
 import secrets
 import string
+import hashlib
+
 
 def showOption():
     print("1. Ajouter Mot de passe")
@@ -311,6 +313,7 @@ def passwordMaster():
                 if password == confPassword:
                     print("Votre mot de passe à bien été crée")
                     print("")
+                    password = hashlib.sha256(password.encode("utf-8")).hexdigest()
                     with open("master.json", "w", encoding="utf-8") as fichier:
                         json.dump(password, fichier, indent=4, ensure_ascii=False)
                     return True
@@ -325,7 +328,9 @@ def passwordMaster():
                 while tentative <= 3:
                     mot = input("Entrée le mot de passe: ").strip()
                     print("")
-                    if mot == data:
+
+                    if hashlib.sha256(mot.encode("utf-8")).hexdigest() == data:
+
                         print("Accès autorisé")
                         print("")
                         return True
